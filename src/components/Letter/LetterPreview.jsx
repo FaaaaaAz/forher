@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import LetterFire from './LetterFire.jsx';
+import Mailbox3D from './Mailbox3D.jsx';
 import StylistCameo from '../Cosecha/StylistCameo.jsx';
 import MovieTickets from '../Cosecha/MovieTickets.jsx';
 
@@ -7,9 +8,9 @@ function CloseButton({ onClick }) {
   return <button type="button" className="letter-paper__close" onClick={onClick} aria-label="Cerrar carta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>;
 }
 
-function LetterDialog({ dialogRef, titleId, date, title, fire = false, children }) {
+function LetterDialog({ dialogRef, titleId, date, title, fire = false, onClose, children }) {
   return (
-    <dialog className="letter-dialog" ref={dialogRef} onClick={(event) => { if (event.target === dialogRef.current) dialogRef.current.close(); }} aria-labelledby={titleId}>
+    <dialog className="letter-dialog" ref={dialogRef} onClose={onClose} onClick={(event) => { if (event.target === dialogRef.current) dialogRef.current.close(); }} aria-labelledby={titleId}>
       <div className={`letter-paper${fire ? ' letter-paper--fire' : ''}`}>
         <CloseButton onClick={() => dialogRef.current?.close()} />
         <span className="letter-paper__flower" aria-hidden="true">♡</span>
@@ -27,6 +28,13 @@ export default function LetterPreview({ movie = false }) {
   const currentRef = useRef(null);
   const fiveMonthsRef = useRef(null);
   const archiveRef = useRef(null);
+  const [mailboxReset, setMailboxReset] = useState(0);
+
+  // Cartas del estante, de la más reciente a la más antigua.
+  const savedLetters = [
+    { key: 'five-months', ref: fiveMonthsRef, date: '28 · 09', title: '2 años y 5 meses', label: 'Abrir carta de los dos años y cinco meses' },
+    { key: 'love-day', ref: archiveRef, date: '21 · 09', title: 'Día del Amor', label: 'Abrir carta del 21 de septiembre' },
+  ];
 
   const mailboxParts = (
     <>
@@ -38,19 +46,23 @@ export default function LetterPreview({ movie = false }) {
   );
 
   // Los días de la película el buzón guarda las dos entradas del cine; al tocarlo se abren en grande.
-  const mailbox = (
+  const flatMailbox = (
+    <button className="love-mailbox" type="button" onClick={() => currentRef.current?.showModal()} aria-label="Abrir la carta nueva">
+      <span className="love-mailbox__letter" aria-hidden="true"><small>PARA GRACE</small><b>♡</b></span>
+      {mailboxParts}
+      <span className="love-mailbox__hint">Tienes una carta nueva</span>
+    </button>
+  );
+
+  const mailbox = movie ? (
     <div className="mailbox-scene">
       <span className="mailbox-scene__spark mailbox-scene__spark--one" aria-hidden="true">✦</span>
       <span className="mailbox-scene__spark mailbox-scene__spark--two" aria-hidden="true">♡</span>
-      {movie ? (
-        <MovieTickets mailboxParts={mailboxParts} />
-      ) : (
-        <button className="love-mailbox" type="button" onClick={() => currentRef.current?.showModal()} aria-label="Abrir la carta nueva">
-          <span className="love-mailbox__letter" aria-hidden="true"><small>PARA GRACE</small><b>♡</b></span>
-          {mailboxParts}
-          <span className="love-mailbox__hint">Tienes una carta nueva</span>
-        </button>
-      )}
+      <MovieTickets mailboxParts={mailboxParts} />
+    </div>
+  ) : (
+    <div className="mailbox-scene mailbox-scene--3d">
+      <Mailbox3D onOpen={() => currentRef.current?.showModal()} resetKey={mailboxReset} fallback={flatMailbox} />
     </div>
   );
 
@@ -59,26 +71,25 @@ export default function LetterPreview({ movie = false }) {
       {movie ? <div className="mailbox-stage"><StylistCameo />{mailbox}</div> : mailbox}
 
       <div className="letter-archive">
-        <div className="letter-archive__heading"><span>CARTAS QUE GUARDAMOS</span><small>02 cartas</small></div>
+        <div className="letter-archive__heading"><span>CARTAS QUE GUARDAMOS</span><small>{String(savedLetters.length).padStart(2, '0')} cartas</small></div>
         <div className="letter-shelf">
-          <button className="letter-keepsake" type="button" onClick={() => fiveMonthsRef.current?.showModal()} aria-label="Abrir carta de los dos años y cinco meses">
-            <span className="letter-keepsake__stamp" aria-hidden="true">♡</span>
-            <span className="letter-keepsake__date">28 · 09</span>
-            <strong>2 años y 5 meses</strong>
-            <small>Una carta para volver a leer</small>
-            <span className="letter-keepsake__seal" aria-hidden="true">F &amp; G</span>
-          </button>
-          <button className="letter-keepsake" type="button" onClick={() => archiveRef.current?.showModal()} aria-label="Abrir carta del 21 de septiembre">
-            <span className="letter-keepsake__stamp" aria-hidden="true">♡</span>
-            <span className="letter-keepsake__date">21 · 09</span>
-            <strong>Día del Amor</strong>
-            <small>Una carta para volver a leer</small>
-            <span className="letter-keepsake__seal" aria-hidden="true">F &amp; G</span>
-          </button>
+          <div className="letter-shelf__row">
+            {savedLetters.map((letter, index) => (
+              <button className="letter-envelope" type="button" key={letter.key} style={{ '--tilt': `${index % 2 ? 2.2 : -2.2}deg` }} onClick={() => letter.ref.current?.showModal()} aria-label={letter.label}>
+                <span className="letter-envelope__back" aria-hidden="true" />
+                <span className="letter-envelope__paper" aria-hidden="true">♡</span>
+                <span className="letter-envelope__pocket" aria-hidden="true" />
+                <span className="letter-envelope__flap" aria-hidden="true" />
+                <span className="letter-envelope__seal" aria-hidden="true">F&amp;G</span>
+                <span className="letter-envelope__label"><small>{letter.date}</small><strong>{letter.title}</strong></span>
+              </button>
+            ))}
+          </div>
+          <span className="letter-shelf__plank" aria-hidden="true" />
         </div>
       </div>
 
-      <LetterDialog dialogRef={currentRef} titleId="current-letter-title" date="DOS AÑOS Y SIETE MESES" title="Bueno mi amor:" fire>
+      <LetterDialog dialogRef={currentRef} titleId="current-letter-title" date="DOS AÑOS Y SIETE MESES" title="Bueno mi amor:" fire onClose={() => setMailboxReset((value) => value + 1)}>
         <p>Quería decirte que feliz 31 meses a tu ladooo. Te amo demasiado, mi amor, eres el amor de mi vida. Amo pasar cada momento contigo.</p>
         <p>Te amo demasiado, mi amor. Sé que muchas veces no soy el mejor demostrando todo, pero quiero que sepas que pienso en ti cada momento de mi vida, que lo único que quiero es verte feliz y que estés bien.</p>
         <p>Gracias por todo, por cada detalle, por estar conmigo siempre, por elegirme. Gracias, te amo, y sé que serán muchísimos meses más.</p>
