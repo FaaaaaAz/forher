@@ -6,9 +6,9 @@ import { prepareMusicOffline } from '../../pwa/offline.js';
 
 // La primera es la canción principal: suena al entrar.
 const tracks = [
-  { src: harvest, name: 'Amanecer en la cosecha' },
   { src: upRoses, name: 'Coming Up Roses' },
   { src: noHeyBee, name: 'Honeybee' },
+  { src: harvest, name: 'Amanecer en la cosecha' },
 ];
 const VOLUME_KEY = 'fabian-grace-music-volume';
 

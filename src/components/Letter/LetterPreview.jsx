@@ -23,6 +23,7 @@ function LetterDialog({ dialogRef, titleId, date, title, children }) {
 
 export default function LetterPreview({ movie = false }) {
   const currentRef = useRef(null);
+  const fiveMonthsRef = useRef(null);
   const archiveRef = useRef(null);
 
   const mailboxParts = (
@@ -56,17 +57,15 @@ export default function LetterPreview({ movie = false }) {
       {movie ? <div className="mailbox-stage"><StylistCameo />{mailbox}</div> : mailbox}
 
       <div className="letter-archive">
-        <div className="letter-archive__heading"><span>CARTAS QUE GUARDAMOS</span><small>{movie ? '02 cartas' : '01 carta'}</small></div>
+        <div className="letter-archive__heading"><span>CARTAS QUE GUARDAMOS</span><small>02 cartas</small></div>
         <div className="letter-shelf">
-          {movie && (
-            <button className="letter-keepsake" type="button" onClick={() => currentRef.current?.showModal()} aria-label="Abrir carta de los dos años y cinco meses">
-              <span className="letter-keepsake__stamp" aria-hidden="true">♡</span>
-              <span className="letter-keepsake__date">28 · 09</span>
-              <strong>2 años y 5 meses</strong>
-              <small>Una carta para volver a leer</small>
-              <span className="letter-keepsake__seal" aria-hidden="true">F &amp; G</span>
-            </button>
-          )}
+          <button className="letter-keepsake" type="button" onClick={() => fiveMonthsRef.current?.showModal()} aria-label="Abrir carta de los dos años y cinco meses">
+            <span className="letter-keepsake__stamp" aria-hidden="true">♡</span>
+            <span className="letter-keepsake__date">28 · 09</span>
+            <strong>2 años y 5 meses</strong>
+            <small>Una carta para volver a leer</small>
+            <span className="letter-keepsake__seal" aria-hidden="true">F &amp; G</span>
+          </button>
           <button className="letter-keepsake" type="button" onClick={() => archiveRef.current?.showModal()} aria-label="Abrir carta del 21 de septiembre">
             <span className="letter-keepsake__stamp" aria-hidden="true">♡</span>
             <span className="letter-keepsake__date">21 · 09</span>
@@ -77,7 +76,15 @@ export default function LetterPreview({ movie = false }) {
         </div>
       </div>
 
-      <LetterDialog dialogRef={currentRef} titleId="current-letter-title" date="DOS AÑOS Y CINCO MESES" title="Mi amor:">
+      <LetterDialog dialogRef={currentRef} titleId="current-letter-title" date="DOS AÑOS Y SIETE MESES" title="Mi amor:">
+        <p>Mi amorcito, felices 31 meses. Te amo demasiado, mi amor de mi vida. Gracias por todo, por cada detalle, por siempre estar conmigo y por amarme cada día más.</p>
+        <p>Sé que no fue un mes fácil para nosotros, que pasamos por muchas cosas y que estos últimos días fueron especialmente difíciles por todo lo que está pasando con tu familia. Pero quiero que sepas que pase lo que pase y al final de cada día, siempre estaré contigo y para ti, mi amor. Quiero decirte que te elijo cada día y que quiero seguir construyendo muchas cosas bonitas a tu lado.</p>
+        <p>Quiero ser siempre ese hombro en el que puedas apoyarte y desahogarte, ese abrazo que te abrigue, calme y te haga sentir segura, y ese beso en la frente acompañado de un “te amo” que te recuerde lo especial, amada y maravillosa que eres. Quiero que sepas que conmigo siempre puedes ser tú, que no tienes que guardarte nada y que tanto en los días bonitos como en los más difíciles, voy a querer acompañarte y estar a tu lado.</p>
+        <p>Te amo muchísimo, mi amor. Gracias por estos 31 meses tan bonitos, por cada momento que hemos compartido, por todo lo que hemos aprendido juntos y por permitirme seguir formando parte de tu vida. Me siento muy afortunado de tenerte a mi lado y espero que nos queden muchísimos meses y años más para seguir amándonos, creciendo juntos y creando recuerdos que sean solo nuestros.</p>
+        <p>Te amo demasiado, Grace. Feliz 31 meses, mi niña bonita.</p>
+      </LetterDialog>
+
+      <LetterDialog dialogRef={fiveMonthsRef} titleId="five-months-letter-title" date="DOS AÑOS Y CINCO MESES" title="Mi amor:">
         <p>Mi amorcito, felices 2 años y 5 meses. Te amo demasiado, mi amor de mi vida. Gracias por todo, por cada detalle, por siempre estar conmigo y por amarme cada día más.</p>
         <p>Sé que no fue un mes fácil para nosotros, que pasamos por muchas cosas y que estos últimos días fueron especialmente difíciles por todo lo que está pasando con tu familia. Pero quiero que sepas que pase lo que pase y al final de cada día, siempre estaré contigo y para ti, mi amor. Quiero decirte que te elijo cada día y que quiero seguir construyendo muchas cosas bonitas a tu lado.</p>
         <p>Quiero ser siempre ese hombro en el que puedas apoyarte y desahogarte, ese abrazo que te abrigue, calme y te haga sentir segura, y ese beso en la frente acompañado de un “te amo” que te recuerde lo especial, amada y maravillosa que eres. Quiero que sepas que conmigo siempre puedes ser tú, que no tienes que guardarte nada y que tanto en los días bonitos como en los más difíciles, voy a querer acompañarte y estar a tu lado.</p>
