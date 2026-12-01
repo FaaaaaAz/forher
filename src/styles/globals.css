@@ -260,6 +260,11 @@ input, textarea, select { font-size: 16px; }
 .season-label { color: var(--color-gold); font-size: 10px; letter-spacing: 0.08em; }
 .story-logout { padding: 8px 11px; border: 1px solid var(--color-line); border-radius: 100px; background: rgba(220,143,160,.04); color: var(--color-muted); cursor: pointer; font-size: 11px; white-space: nowrap; transition: border-color .2s, color .2s, background .2s; }
 .story-logout:hover { border-color: var(--color-gold); background: rgba(220,143,160,.1); color: var(--color-cream); }
+/* Botón de salir bien visible: contorno dorado, fondo oscuro y un ícono. */
+.bloom-intro__topline { justify-content: flex-end; }
+.story-logout { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-color: var(--color-gold); background: rgba(8, 18, 13, .82); color: var(--color-cream); font-size: 12px; font-weight: 600; letter-spacing: .02em; backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+.story-logout svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.story-logout:hover { background: var(--color-gold); color: var(--color-night); }
 
 .together { position: relative; padding: 110px clamp(24px, 6vw, 88px); border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); background: linear-gradient(145deg, rgba(151, 60, 86, 0.07), rgba(220, 143, 160, 0.03)); }
 .together__inner { max-width: 1100px; margin: 0 auto; }

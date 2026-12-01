@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 
 // Buzón en 3D. Three.js se descarga solo cuando aparece esta parte de la página;
 // si el dispositivo no puede dibujar 3D, se muestra el buzón plano de siempre (`fallback`).
-export default function Mailbox3D({ onOpen, resetKey, fallback }) {
+// `empty`: no hay carta; al tocarlo la puerta se abre, se ve que está vacío y se vuelve a cerrar.
+// `christmas`: rojo navideño, nieve encima y en el suelo, y copos cayendo.
+export default function Mailbox3D({ onOpen, resetKey, fallback, empty = false, christmas = false }) {
   const holderRef = useRef(null);
   const sceneRef = useRef(null);
   const onOpenRef = useRef(onOpen);
   const [status, setStatus] = useState('loading');
   const [opening, setOpening] = useState(false);
+  const [peeked, setPeeked] = useState(false);
 
   useEffect(() => { onOpenRef.current = onOpen; }, [onOpen]);
 
@@ -17,7 +20,7 @@ export default function Mailbox3D({ onOpen, resetKey, fallback }) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     import('./mailboxScene.js')
-      .then(({ createMailboxScene }) => createMailboxScene(holderRef.current, { reduceMotion, onOpened: () => onOpenRef.current?.() }))
+      .then(({ createMailboxScene }) => createMailboxScene(holderRef.current, { reduceMotion, empty, christmas, onOpened: () => onOpenRef.current?.() }))
       .then((created) => {
         if (cancelled) { created.dispose(); return; }
         scene = created;
@@ -34,7 +37,7 @@ export default function Mailbox3D({ onOpen, resetKey, fallback }) {
       scene?.dispose();
       sceneRef.current = null;
     };
-  }, []);
+  }, [empty, christmas]);
 
   // Al cerrar la carta, el sobre vuelve a su sitio y la puerta se cierra.
   useEffect(() => {
@@ -46,16 +49,24 @@ export default function Mailbox3D({ onOpen, resetKey, fallback }) {
   if (status === 'failed') return fallback;
 
   function open() {
-    if (!sceneRef.current) { onOpen(); return; }
+    if (empty) {
+      sceneRef.current?.peek();
+      setPeeked(true);
+      return;
+    }
+    if (!sceneRef.current) { onOpen?.(); return; }
     if (opening) return;
     setOpening(true);
     sceneRef.current.open();
   }
 
+  let hint = opening ? 'Abriendo tu carta…' : 'Toca el buzón: tienes una carta nueva';
+  if (empty) hint = peeked ? 'Todavía no hay cartas nuevas… pronto llegará una ♡' : 'El buzón está vacío por ahora';
+
   return (
-    <button className={`mailbox-3d${status === 'ready' ? ' is-ready' : ''}${opening ? ' is-opening' : ''}`} type="button" onClick={open} aria-label="Abrir la carta nueva">
+    <button className={`mailbox-3d${status === 'ready' ? ' is-ready' : ''}${opening ? ' is-opening' : ''}${empty ? ' is-empty' : ''}`} type="button" onClick={open} aria-label={empty ? 'Mirar dentro del buzón: está vacío por ahora' : 'Abrir la carta nueva'}>
       <span className="mailbox-3d__canvas" ref={holderRef} aria-hidden="true" />
-      <span className="mailbox-3d__hint">{opening ? 'Abriendo tu carta…' : 'Toca el buzón: tienes una carta nueva'}</span>
+      <span className="mailbox-3d__hint" aria-live="polite">{hint}</span>
     </button>
   );
 }

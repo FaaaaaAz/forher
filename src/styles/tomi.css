@@ -1,0 +1,56 @@
+/* Personajes animados (Santa, Tomi) y la sección del regalo de Tomi. */
+.puppet { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.puppet:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 6px; border-radius: 24px; }
+@media (hover: none) {
+  .puppet:focus-visible, .gift-3d:focus-visible, .mailbox-3d:focus-visible { outline: none; }
+}
+.puppet__canvas, .puppet__still { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.45)); }
+.puppet--loading .puppet__canvas { opacity: 0; }
+.puppet--alive .puppet__canvas { animation: puppet-in 0.9s cubic-bezier(.2, .8, .2, 1) both; }
+.puppet--still .puppet__canvas { display: none; }
+.puppet--still .puppet__still { transform-origin: 50% 100%; animation: puppet-sway 4s ease-in-out infinite; }
+.puppet:active .puppet__canvas { transform: scale(0.97); transition: transform 0.12s; }
+.puppet__burst { position: absolute; top: 18%; z-index: 2; color: var(--burst-color, #ff5d73); text-shadow: 0 0 10px var(--burst-color, #ff5d73); pointer-events: none; animation: puppet-burst 1.6s ease-out var(--delay) both; }
+.puppet__bubble { position: absolute; top: -4%; right: -6%; z-index: 2; padding: 6px 12px; border-radius: 16px 16px 16px 4px; background: #fffaf0; color: #7a2b1e; font-family: var(--font-display); font-size: 17px; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); pointer-events: none; animation: puppet-bubble 1.6s ease-out both; }
+@keyframes puppet-in { from { opacity: 0; transform: translateY(24px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes puppet-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) translateY(-3px); } }
+@keyframes puppet-burst { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -120px) scale(1.1); } }
+@keyframes puppet-bubble { 0% { opacity: 0; transform: scale(0.5) rotate(-8deg); } 15% { opacity: 1; transform: scale(1.08) rotate(3deg); } 25% { transform: scale(1) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+
+/* Sección del regalo */
+.tomi-gift { position: relative; padding: 100px clamp(24px, 6vw, 88px) 90px; border-top: 1px solid var(--color-line); text-align: center; }
+.tomi-gift__copy { max-width: 660px; margin: 0 auto; animation: tomi-copy-in 0.8s ease both; }
+.tomi-gift h2 { margin: 12px 0 16px; font-family: var(--font-display); font-size: clamp(42px, 5vw, 68px); font-weight: 400; letter-spacing: -0.055em; line-height: 1.05; }
+.tomi-gift h2 em { color: var(--color-gold); font-weight: 400; }
+.tomi-gift__copy p:not(.chapter__eyebrow) { max-width: 520px; margin: 0 auto; color: var(--color-muted); line-height: 1.7; }
+.tomi-gift__stage { position: relative; width: min(480px, 100%); margin: 26px auto 0; }
+.gift-3d { position: relative; display: block; width: 100%; padding: 0 0 34px; border: 0; border-radius: 28px; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gift-3d:disabled { cursor: default; }
+.gift-3d:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 4px; }
+.gift-3d__canvas { position: relative; display: block; height: clamp(300px, 80vw, 400px); opacity: 0; touch-action: pan-y; transition: opacity 0.8s ease; }
+.gift-3d.is-ready .gift-3d__canvas, .gift-3d.is-flat .gift-3d__canvas { opacity: 1; }
+.gift-3d__canvas::before { content: ''; position: absolute; inset: 20% 18% 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(240, 198, 110, 0.18), transparent); filter: blur(10px); pointer-events: none; }
+.gift-3d__webgl { position: relative; display: block; width: 100%; height: 100%; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%); }
+.gift-3d__hint { position: absolute; left: 0; right: 0; bottom: 4px; color: var(--color-gold); font-size: 12px; font-weight: 600; letter-spacing: 0.09em; animation: mailbox-hint 2.6s ease-in-out infinite; }
+.tomi-gift--revealed .gift-3d__hint { visibility: hidden; animation: none; }
+.gift-3d--opened { cursor: default; }
+.gift-3d--opened .gift-flat { display: none; }
+
+/* Regalo plano (sin WebGL): una caja con tapa que tiembla. */
+.gift-flat { position: absolute; left: 50%; bottom: 18%; width: 150px; height: 150px; translate: -50% 0; animation: gift-flat-shake 2.2s ease-in-out infinite; }
+.gift-flat__box { position: absolute; left: 8%; right: 8%; bottom: 0; height: 70%; border-radius: 8px; background: linear-gradient(90deg, transparent 42%, #2fa868 42% 58%, transparent 58%), linear-gradient(#d61d34, #a3101f); }
+.gift-flat__lid { position: absolute; left: 0; right: 0; top: 12%; height: 22%; border-radius: 6px; background: linear-gradient(90deg, transparent 42%, #2fa868 42% 58%, transparent 58%), #c4182d; box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3); }
+.gift-3d--cracked .gift-flat { animation-duration: 0.4s; }
+.gift-3d--opening .gift-flat { opacity: 0; transition: opacity 0.4s; }
+@keyframes gift-flat-shake { 0%, 70%, 100% { rotate: 0deg; } 75% { rotate: -6deg; } 80% { rotate: 6deg; } 85% { rotate: -4deg; } 90% { rotate: 3deg; } }
+
+/* Tomi sentado encima de la caja abierta (justo al abrirla salta; después ya está ahí). */
+.tomi-gift__tomi { position: absolute; left: 50%; bottom: 25%; width: min(210px, 44%); margin: 0; translate: -50% 0; }
+.tomi-gift__tomi--pop { animation: tomi-pop 1s cubic-bezier(.2, 1.4, .4, 1) both; }
+.tomi-gift__hint { position: absolute; left: 0; right: 0; bottom: 4px; display: block; margin: 0; color: var(--color-gold); font-size: 12px; font-weight: 600; letter-spacing: 0.09em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85); }
+@keyframes tomi-pop { from { opacity: 0; transform: translateY(45%) scale(0.2); } 50% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes tomi-copy-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .puppet__still, .gift-flat, .tomi-gift__tomi--pop { animation: none !important; }
+}

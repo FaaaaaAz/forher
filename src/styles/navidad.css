@@ -1,0 +1,95 @@
+/* Navidad: todo diciembre (o con ?tema=navidad). Noche de pino, dorado, rojo y nieve. */
+.site-shell--navidad {
+  --color-night: #08130f;
+  --color-night-soft: #10211a;
+  --color-cream: #fbf7ef;
+  --color-muted: #bcc8bc;
+  --color-gold: #f0c66e;
+  --color-green: #8fc4a0;
+  --color-line: rgba(240, 198, 110, 0.18);
+  --xmas-red: #d4253a;
+  /* Tamaños fijos: la historia es muy larga y un porcentaje teñiría de rojo toda la portada. */
+  background:
+    radial-gradient(520px circle at 88% 0, rgba(205, 38, 56, 0.2), transparent 70%),
+    radial-gradient(680px circle at 6% 760px, rgba(40, 140, 90, 0.16), transparent 70%),
+    radial-gradient(ellipse 72% 70% at 50% 50%, #11271d 0%, var(--color-night) 76%);
+}
+.site-shell--navidad::before { background-image: radial-gradient(rgba(225, 238, 255, 0.22) 0.5px, transparent 0.5px); }
+
+/* Bienvenida: copos grandes y tenues en lugar de los corazones; halo dorado y verde. */
+.site-shell--navidad .welcome::before, .site-shell--navidad .welcome::after { content: '\2744\FE0E'; color: rgba(220, 235, 255, 0.06); }
+.site-shell--navidad .welcome__aura { background: radial-gradient(circle, rgba(45, 125, 82, 0.2), rgba(240, 198, 110, 0.05) 46%, transparent 72%); border-color: rgba(240, 198, 110, 0.16); box-shadow: 0 0 0 80px rgba(240, 198, 110, 0.02), 0 0 0 170px rgba(240, 198, 110, 0.01); }
+.site-shell--navidad .open-button { box-shadow: 0 16px 45px rgba(212, 37, 58, 0.25); }
+.site-shell--navidad .story-gate__card { border-color: rgba(240, 198, 110, 0.25); background: linear-gradient(150deg, rgba(20, 42, 32, 0.97), rgba(9, 22, 16, 0.97)); }
+.site-shell--navidad .together { background: linear-gradient(145deg, rgba(45, 125, 82, 0.08), rgba(240, 198, 110, 0.03)); }
+.site-shell--navidad .music-player .music-player__toggle, .site-shell--navidad .music-player__panel { border-color: rgba(240, 198, 110, 0.35); background: rgba(12, 30, 22, 0.94); }
+
+/* Copos de nieve en lugar de corazones flotando. */
+.seasonal-motif--snowflake { width: 24px; height: 24px; }
+.seasonal-motif--snowflake::before { content: '\2744\FE0E'; position: absolute; inset: 0; display: grid; place-items: center; color: #eaf3ff; font-size: 22px; line-height: 1; text-shadow: 0 0 12px rgba(200, 225, 255, 0.6); }
+
+/* Guirnalda de luces sobre "Siguientes actividades", de borde a borde de la pantalla. */
+.site-shell--navidad .plans-section { position: relative; }
+.xmas-garland { position: absolute; top: 0; left: 50%; z-index: -1; width: 100vw; height: 44px; translate: -50% 0; pointer-events: none; }
+.xmas-garland svg { display: block; width: 100%; height: 30px; overflow: visible; }
+.xmas-garland path { fill: none; stroke: #2d7d52; stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.xmas-garland__bulb { position: absolute; width: 9px; height: 13px; margin: 2px 0 0 -4.5px; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; background: var(--bulb); box-shadow: 0 0 10px 2px var(--bulb), 0 0 22px var(--bulb); animation: xmas-twinkle 2.4s ease-in-out var(--delay) infinite; }
+.xmas-garland__bulb::before { content: ''; position: absolute; top: -4px; left: 2px; width: 5px; height: 5px; border-radius: 1px; background: #1f3d2c; }
+
+/* Capa fija: nieve, bolas colgando, árboles, muñeco de nieve y montículos. */
+.xmas-decor { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.xmas-snow { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xmas-bauble { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; animation: xmas-swing 5s ease-in-out var(--delay) infinite alternate; }
+.xmas-bauble::before { content: ''; width: 1px; height: var(--string); background: linear-gradient(rgba(240, 198, 110, 0.15), rgba(240, 198, 110, 0.75)); }
+.xmas-bauble svg { margin-top: -3px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.4)); }
+.xmas-tree { position: absolute; bottom: 0; height: auto; filter: drop-shadow(0 0 22px rgba(0, 0, 0, 0.45)); }
+.xmas-tree--1 { left: -18px; width: 150px; }
+.xmas-tree--2 { left: 98px; width: 94px; opacity: 0.85; }
+.xmas-tree--3 { right: -14px; width: 172px; }
+.xmas-tree__star { transform-origin: 60px 14px; animation: xmas-star 3s ease-in-out infinite; }
+.xmas-light { animation: xmas-twinkle 2.6s ease-in-out var(--delay) infinite; }
+.xmas-drift { position: absolute; z-index: 1; bottom: -34px; width: 360px; height: 74px; border-radius: 50%; background: radial-gradient(ellipse at 50% 28%, #f7faff, #d3e0f0 72%); box-shadow: 0 -6px 26px rgba(220, 235, 255, 0.22); }
+.xmas-drift--left { left: -90px; }
+.xmas-drift--right { right: -70px; width: 430px; }
+.xmas-snowman { position: absolute; z-index: 2; right: 152px; bottom: 8px; width: 86px; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35)); animation: xmas-snowman 6s ease-in-out infinite; transform-origin: 50% 100%; }
+
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes xmas-star { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.75; transform: scale(0.88); } }
+@keyframes xmas-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes xmas-snowman { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+
+/* Portada: corona con Santa delante, que sale por abajo del aro. */
+.xmas-emblem { position: relative; width: min(320px, 78vw); aspect-ratio: 320 / 392; }
+.xmas-emblem__wreath { position: absolute; top: 0; left: 0; width: 100%; height: auto; aspect-ratio: 1; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45)); }
+.xmas-emblem__glow { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(240, 198, 110, 0.32), rgba(212, 37, 58, 0.08) 45%, transparent 66%); filter: blur(6px); }
+.xmas-emblem__santa { position: absolute; left: 5%; top: 13%; width: 90%; }
+
+/* Detalles navideños en el resto de la página. */
+.site-shell--navidad .bloom-intro__art-ring { border-color: rgba(240, 198, 110, 0.2); box-shadow: 0 0 0 38px rgba(240, 198, 110, 0.03), inset 0 0 90px rgba(45, 125, 82, 0.12); }
+.site-shell--navidad .letter-shelf__plank { background: linear-gradient(#6b4330, #47291c 70%, #33190f); }
+/* Nieve acumulada en la repisa: montoncitos redondos sobre la madera. */
+.site-shell--navidad .letter-shelf__plank::before { left: -2px; right: -2px; bottom: calc(100% - 4px); height: 9px; clip-path: none; border-radius: 9px 9px 3px 3px; background: linear-gradient(#ffffff, #dce6f3); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
+.site-shell--navidad .letter-shelf::before { background: radial-gradient(ellipse at 50% 100%, rgba(240, 198, 110, 0.16), transparent 65%); }
+.site-shell--navidad .letter-envelope__seal { background: radial-gradient(circle at 35% 30%, #ff5d6c, #b3172c 62%, #6f0a17); }
+.site-shell--navidad .mailbox-3d__canvas::before { background: radial-gradient(closest-side, rgba(200, 225, 255, 0.16), transparent); }
+
+/* Fotos y videos con marco escarchado y nieve acumulada arriba (también los que se suban). */
+.site-shell--navidad .memory-card > button:first-child { border: 4px solid #f3f8ff; border-radius: 12px; box-shadow: 0 0 0 1px rgba(190, 215, 245, 0.55), 0 0 22px rgba(200, 225, 255, 0.22), 0 14px 30px rgba(0, 0, 0, 0.3); }
+.site-shell--navidad .memory-card > button:first-child::after { content: ''; position: absolute; top: -1px; left: -2px; right: -2px; z-index: 2; height: 30px; pointer-events: none; background: radial-gradient(ellipse 6px 14px at 50% 0, #f7fbff 92%, transparent) 11px 0 / 58px 26px repeat-x, radial-gradient(ellipse 4px 10px at 50% 0, #f7fbff 92%, transparent) 37px 0 / 58px 20px repeat-x, radial-gradient(circle at 50% 0, #f7fbff 9px, transparent 9.5px) 0 0 / 18px 15px repeat-x, linear-gradient(#f7fbff, #f7fbff) 0 0 / 100% 6px no-repeat; filter: drop-shadow(0 2px 2px rgba(60, 90, 130, 0.3)); }
+.site-shell--navidad .memory-dialog__content img, .site-shell--navidad .memory-dialog__content video { border: 5px solid #f3f8ff; border-radius: 10px; box-shadow: 0 0 0 1px rgba(190, 215, 245, 0.55), 0 0 40px rgba(200, 225, 255, 0.25); }
+
+@media (max-width: 760px) {
+  .xmas-tree--1 { left: -18px; width: 92px; }
+  .xmas-tree--2 { display: none; }
+  .xmas-tree--3 { right: -16px; width: 104px; }
+  .xmas-snowman { right: 72px; bottom: 4px; width: 52px; }
+  .xmas-drift { bottom: -24px; width: 210px; height: 50px; }
+  .xmas-drift--right { width: 250px; }
+  .xmas-bauble { scale: 0.72; transform-origin: 50% 0; }
+  .xmas-bauble--2, .xmas-bauble--4, .xmas-bauble--5 { display: none; }
+  .xmas-tree, .xmas-snowman { opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-garland__bulb, .xmas-light, .xmas-tree__star, .xmas-bauble, .xmas-snowman { animation: none !important; }
+}

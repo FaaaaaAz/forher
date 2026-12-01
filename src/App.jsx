@@ -4,6 +4,8 @@ import StarField from './components/Intro/StarField.jsx';
 import StoryGate from './components/Intro/StoryGate.jsx';
 import SeasonalDecor from './components/Intro/SeasonalDecor.jsx';
 import HalloweenDecor from './components/Intro/HalloweenDecor.jsx';
+import ChristmasDecor from './components/Intro/ChristmasDecor.jsx';
+import TomiGiftSection from './components/Gift/TomiGiftSection.jsx';
 import CosechaLayer from './components/Cosecha/CosechaLayer.jsx';
 import GiftSection from './components/Cosecha/GiftSection.jsx';
 import EpilogueSection from './components/Cosecha/EpilogueSection.jsx';
@@ -11,7 +13,6 @@ import CounterCamera from './components/Cosecha/CounterCamera.jsx';
 import TogetherCounter from './components/Intro/TogetherCounter.jsx';
 import BackgroundMusic from './components/Audio/BackgroundMusic.jsx';
 import IntroSection from './sections/IntroSection.jsx';
-import GardenSection from './sections/GardenSection.jsx';
 import MemoriesSection from './sections/MemoriesSection.jsx';
 import LetterSection from './sections/LetterSection.jsx';
 import PlansSection from './sections/PlansSection.jsx';
@@ -62,6 +63,7 @@ export default function App() {
         <StarField />
         <SeasonalDecor season={season} />
         {season.id === 'halloween' && <HalloweenDecor />}
+        {season.id === 'navidad' && <ChristmasDecor />}
         {movie && <CosechaLayer inStory={isOpen} />}
         <AnimatePresence mode="wait">
           {isOpen ? (
@@ -78,10 +80,10 @@ export default function App() {
               <TogetherCounter today={today} now={now}>{movie && <CounterCamera />}</TogetherCounter>
               {movie && <GiftSection />}
               <div className="chapters" aria-label="Nuestra historia">
-              <GardenSection today={today} />
+                <TomiGiftSection />
                 <MemoriesSection />
-                <LetterSection movie={movie} />
-                <PlansSection />
+                <LetterSection movie={movie} christmas={season.id === 'navidad'} />
+                <PlansSection christmas={season.id === 'navidad'} />
               </div>
               {movie && <EpilogueSection />}
             </motion.main>

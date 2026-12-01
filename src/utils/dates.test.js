@@ -36,3 +36,11 @@ test('el estilo de la película dura solo dos días y se puede previsualizar', (
   assert.equal(getSeason({ year: 2026, month: 11, day: 20 }).id, 'love');
   assert.equal(getSeason({ year: 2026, month: 12, day: 2 }, { preview: 'cosecha' }).id, 'cosecha');
 });
+
+test('diciembre entero es Navidad y se puede previsualizar en otra fecha', () => {
+  assert.equal(getSeason({ year: 2026, month: 11, day: 30 }).id, 'love');
+  assert.equal(getSeason({ year: 2026, month: 12, day: 1 }).id, 'navidad');
+  assert.equal(getSeason({ year: 2026, month: 12, day: 31 }).id, 'navidad');
+  assert.equal(getSeason({ year: 2027, month: 1, day: 1 }).id, 'love');
+  assert.equal(getSeason({ year: 2026, month: 9, day: 1 }, { preview: 'navidad' }).id, 'navidad');
+});

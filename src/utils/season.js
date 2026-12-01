@@ -17,6 +17,8 @@ export const MOVIE_DAYS = [
 
 // Con ?tema=cosecha en la dirección se puede ver el estilo antes de esos días.
 export const MOVIE_PREVIEW = 'cosecha';
+// Todo diciembre es Navidad; con ?tema=navidad se puede ver en cualquier fecha.
+export const CHRISTMAS_PREVIEW = 'navidad';
 
 function isMovieDay(today) {
   return MOVIE_DAYS.some(({ year, month, day }) => today.year === year && today.month === month && today.day === day);
@@ -32,6 +34,16 @@ export function getSeason(today, { preview } = {}) {
       greeting: 'Una cita en el cine',
       motif: 'ember',
       message: 'Esta vez tu historia favorita se cuenta en la pantalla grande, y yo la voy a ver a tu lado.',
+    };
+  }
+
+  if (preview === CHRISTMAS_PREVIEW || month === 12) {
+    return {
+      id: 'navidad',
+      label: 'Navidad contigo',
+      greeting: 'Feliz Navidad, mi amor',
+      motif: 'snowflake',
+      message: 'Diciembre llega con luces, nieve y abrazos largos, y todo es más bonito a tu lado.',
     };
   }
 

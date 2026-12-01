@@ -4,6 +4,7 @@ import { getPlans, planRequest, uploadPlanImage } from '../services/plans.js';
 import { memoryImageUrl } from '../services/supabase.js';
 import { prepareImagesOffline } from '../pwa/offline.js';
 import MemoryImage from '../components/Media/MemoryImage.jsx';
+import { ChristmasGarland } from '../components/Intro/ChristmasDecor.jsx';
 
 function PlanCard({ plan, index, onOpen }) {
   return <motion.button className="plan-card" type="button" onClick={() => onOpen(plan)} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (index % 4) * .08 }}>
@@ -56,7 +57,7 @@ function PlanDialog({ plan, onClose, onChanged }) {
   </div></dialog>;
 }
 
-export default function PlansSection() {
+export default function PlansSection({ christmas = false }) {
   const [plans, setPlans] = useState([]);
   const [view, setView] = useState('pending');
   const [selected, setSelected] = useState(null);
@@ -70,7 +71,7 @@ export default function PlansSection() {
   }, []);
   const visible = plans.filter((plan) => plan.status === view);
   function changed(nextPlans, nextView = view) { setPlans(nextPlans); setSelected(null); setCreating(false); setView(nextView); }
-  return <section className="plans-section" id="plans" aria-labelledby="plans-title"><p className="chapter__eyebrow">LO QUE NOS ESPERA</p><h2 id="plans-title">Siguientes actividades <em>y citas por hacer.</em></h2><p className="plans-section__intro">Todavía nos quedan muchos recuerdos por crear.</p>
+  return <section className="plans-section" id="plans" aria-labelledby="plans-title">{christmas && <ChristmasGarland />}<p className="chapter__eyebrow">LO QUE NOS ESPERA</p><h2 id="plans-title">Siguientes actividades <em>y citas por hacer.</em></h2><p className="plans-section__intro">Todavía nos quedan muchos recuerdos por crear.</p>
     <div className="plans-toolbar"><div className="plans-tabs"><button className={view === 'pending' ? 'is-active' : ''} type="button" onClick={() => setView('pending')}>Pendientes <span>{plans.filter((plan) => plan.status === 'pending').length}</span></button><button className={view === 'completed' ? 'is-active' : ''} type="button" onClick={() => setView('completed')}>Ya realizadas <span>{plans.filter((plan) => plan.status === 'completed').length}</span></button></div>{view === 'pending' && <button className="plans-add" type="button" onClick={() => setCreating(true)}>+ Nueva cita</button>}</div>
     {error && <p className="plans-error" role="alert">{error}</p>}{creating && <div className="plans-create"><h3>Nueva cita</h3><PlanEditor onSaved={changed} onCancel={() => setCreating(false)} /></div>}{visible.length ? <div className="plans-grid">{visible.map((plan, index) => <PlanCard key={plan.id} plan={plan} index={index} onOpen={setSelected} />)}</div> : <p className="plans-empty">{view === 'completed' ? 'Cuando vivamos una cita, aparecerá aquí como parte de nuestra historia ♡' : 'No hay citas pendientes. Es un buen momento para imaginar la siguiente.'}</p>}{selected && <PlanDialog key={selected.id} plan={selected} onClose={() => setSelected(null)} onChanged={changed} />}<p className="plans-section__ending">Continuará... Fabian &amp; Grace</p>
   </section>;

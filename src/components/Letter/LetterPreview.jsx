@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import LetterFire from './LetterFire.jsx';
 import Mailbox3D from './Mailbox3D.jsx';
 import StylistCameo from '../Cosecha/StylistCameo.jsx';
@@ -24,15 +24,30 @@ function LetterDialog({ dialogRef, titleId, date, title, fire = false, onClose, 
   );
 }
 
-export default function LetterPreview({ movie = false }) {
-  const currentRef = useRef(null);
+// Sobres por repisa: tres en pantallas anchas y dos en el celular, para que nunca se corten.
+function useLettersPerShelf() {
+  const query = '(min-width: 760px)';
+  const [wide, setWide] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setWide(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return wide ? 3 : 2;
+}
+
+export default function LetterPreview({ movie = false, christmas = false }) {
+  const thirtyOneRef = useRef(null);
   const fiveMonthsRef = useRef(null);
   const archiveRef = useRef(null);
-  const [mailboxReset, setMailboxReset] = useState(0);
+  const perShelf = useLettersPerShelf();
 
   // Cartas del estante, de la más reciente a la más antigua.
+  // Cuando haya una carta nueva, va en el buzón: quita `empty` de <Mailbox3D> y conecta `onOpen`.
   const savedLetters = [
-    { key: 'five-months', ref: fiveMonthsRef, date: '28 · 09', title: '2 años y 5 meses', label: 'Abrir carta de los dos años y cinco meses' },
+    { key: 'thirty-one-months', ref: thirtyOneRef, date: '28 · 11', title: '31 meses', label: 'Abrir carta de los treinta y un meses' },
+    { key: 'five-months', ref: fiveMonthsRef, date: '28 · 09', title: '29 meses', label: 'Abrir carta de los veintinueve meses' },
     { key: 'love-day', ref: archiveRef, date: '21 · 09', title: 'Día del Amor', label: 'Abrir carta del 21 de septiembre' },
   ];
 
@@ -47,12 +62,12 @@ export default function LetterPreview({ movie = false }) {
 
   // Los días de la película el buzón guarda las dos entradas del cine; al tocarlo se abren en grande.
   const flatMailbox = (
-    <button className="love-mailbox" type="button" onClick={() => currentRef.current?.showModal()} aria-label="Abrir la carta nueva">
-      <span className="love-mailbox__letter" aria-hidden="true"><small>PARA GRACE</small><b>♡</b></span>
+    <div className="love-mailbox love-mailbox--empty" role="img" aria-label="El buzón está vacío por ahora">
       {mailboxParts}
-      <span className="love-mailbox__hint">Tienes una carta nueva</span>
-    </button>
+      <span className="love-mailbox__hint">El buzón está vacío por ahora</span>
+    </div>
   );
+  const shelves = Array.from({ length: Math.ceil(savedLetters.length / perShelf) }, (_, index) => savedLetters.slice(index * perShelf, (index + 1) * perShelf));
 
   const mailbox = movie ? (
     <div className="mailbox-scene">
@@ -62,7 +77,7 @@ export default function LetterPreview({ movie = false }) {
     </div>
   ) : (
     <div className="mailbox-scene mailbox-scene--3d">
-      <Mailbox3D onOpen={() => currentRef.current?.showModal()} resetKey={mailboxReset} fallback={flatMailbox} />
+      <Mailbox3D empty christmas={christmas} fallback={flatMailbox} />
     </div>
   );
 
@@ -72,24 +87,26 @@ export default function LetterPreview({ movie = false }) {
 
       <div className="letter-archive">
         <div className="letter-archive__heading"><span>CARTAS QUE GUARDAMOS</span><small>{String(savedLetters.length).padStart(2, '0')} cartas</small></div>
-        <div className="letter-shelf">
-          <div className="letter-shelf__row">
-            {savedLetters.map((letter, index) => (
-              <button className="letter-envelope" type="button" key={letter.key} style={{ '--tilt': `${index % 2 ? 2.2 : -2.2}deg` }} onClick={() => letter.ref.current?.showModal()} aria-label={letter.label}>
-                <span className="letter-envelope__back" aria-hidden="true" />
-                <span className="letter-envelope__paper" aria-hidden="true">♡</span>
-                <span className="letter-envelope__pocket" aria-hidden="true" />
-                <span className="letter-envelope__flap" aria-hidden="true" />
-                <span className="letter-envelope__seal" aria-hidden="true">F&amp;G</span>
-                <span className="letter-envelope__label"><small>{letter.date}</small><strong>{letter.title}</strong></span>
-              </button>
-            ))}
+        {shelves.map((shelf, shelfIndex) => (
+          <div className="letter-shelf" key={shelf[0].key}>
+            <div className="letter-shelf__row">
+              {shelf.map((letter, index) => (
+                <button className="letter-envelope" type="button" key={letter.key} style={{ '--tilt': `${(shelfIndex + index) % 2 ? 2.2 : -2.2}deg` }} onClick={() => letter.ref.current?.showModal()} aria-label={letter.label}>
+                  <span className="letter-envelope__back" aria-hidden="true" />
+                  <span className="letter-envelope__paper" aria-hidden="true">♡</span>
+                  <span className="letter-envelope__pocket" aria-hidden="true" />
+                  <span className="letter-envelope__flap" aria-hidden="true" />
+                  <span className="letter-envelope__seal" aria-hidden="true">F&amp;G</span>
+                  <span className="letter-envelope__label"><small>{letter.date}</small><strong>{letter.title}</strong></span>
+                </button>
+              ))}
+            </div>
+            <span className="letter-shelf__plank" aria-hidden="true" />
           </div>
-          <span className="letter-shelf__plank" aria-hidden="true" />
-        </div>
+        ))}
       </div>
 
-      <LetterDialog dialogRef={currentRef} titleId="current-letter-title" date="DOS AÑOS Y SIETE MESES" title="Bueno mi amor:" fire onClose={() => setMailboxReset((value) => value + 1)}>
+      <LetterDialog dialogRef={thirtyOneRef} titleId="thirty-one-letter-title" date="DOS AÑOS Y SIETE MESES" title="Bueno mi amor:" fire>
         <p>Quería decirte que feliz 31 meses a tu ladooo. Te amo demasiado, mi amor, eres el amor de mi vida. Amo pasar cada momento contigo.</p>
         <p>Te amo demasiado, mi amor. Sé que muchas veces no soy el mejor demostrando todo, pero quiero que sepas que pienso en ti cada momento de mi vida, que lo único que quiero es verte feliz y que estés bien.</p>
         <p>Gracias por todo, por cada detalle, por estar conmigo siempre, por elegirme. Gracias, te amo, y sé que serán muchísimos meses más.</p>

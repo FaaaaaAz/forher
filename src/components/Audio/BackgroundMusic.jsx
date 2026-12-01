@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import noHeyBee from '../../assets/audio/noheybeeAudioor.mp3';
 import upRoses from '../../assets/audio/uprosesAudiohs.mp3';
 import harvest from '../../assets/audio/amanecerCosechaAudio.mp3';
+import lastChristmas from '../../assets/audio/lastchristmas.mp3';
 import { prepareMusicOffline } from '../../pwa/offline.js';
 
 // La primera es la canción principal: suena al entrar.
 const tracks = [
+  { src: lastChristmas, name: 'Last Christmas' },
   { src: upRoses, name: 'Coming Up Roses' },
   { src: noHeyBee, name: 'Honeybee' },
-  { src: harvest, name: 'Amanecer en la cosecha' },
+  { src: harvest, name: 'Hunger games' },
 ];
 const VOLUME_KEY = 'fabian-grace-music-volume';
 

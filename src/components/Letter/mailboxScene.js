@@ -137,18 +137,60 @@ function spriteTexture() {
   });
 }
 
-function stageGlowTexture() {
+function stageGlowTexture(rgb = '255, 150, 175', edge = '220, 110, 140') {
   return canvasTexture(256, 256, (ctx, w, h) => {
     const glow = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    glow.addColorStop(0, 'rgba(255, 150, 175, .55)');
-    glow.addColorStop(0.5, 'rgba(220, 110, 140, .18)');
-    glow.addColorStop(1, 'rgba(220, 110, 140, 0)');
+    glow.addColorStop(0, `rgba(${rgb}, .55)`);
+    glow.addColorStop(0.5, `rgba(${edge}, .18)`);
+    glow.addColorStop(1, `rgba(${edge}, 0)`);
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
   });
 }
 
-export async function createMailboxScene(container, { reduceMotion = false, onOpened } = {}) {
+// Poste de bastón de caramelo para Navidad: franjas rojas y blancas en diagonal.
+function candyTexture() {
+  const texture = canvasTexture(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#fbf7f2';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#c8172c';
+    for (let i = -2; i < 4; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(i * 48, h);
+      ctx.lineTo(i * 48 + 24, h);
+      ctx.lineTo(i * 48 + 24 + w, 0);
+      ctx.lineTo(i * 48 + w, 0);
+      ctx.fill();
+    }
+  });
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(1, 5);
+  return texture;
+}
+
+// Capa de nieve sobre el techo curvo: borde de afuera irregular, como nieve acumulada.
+function snowCapShape() {
+  const shape = new THREE.Shape();
+  const from = 0.22;
+  const to = Math.PI - 0.22;
+  const steps = 48;
+  for (let i = 0; i <= steps; i += 1) {
+    const angle = from + ((to - from) * i) / steps;
+    const lift = Math.sin(((angle - from) / (to - from)) * Math.PI);
+    const radius = W / 2 + 0.012 + lift * 0.075 + Math.sin(angle * 11) * 0.012 * lift;
+    const x = Math.cos(angle) * radius;
+    const y = H + Math.sin(angle) * radius;
+    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+  }
+  for (let i = steps; i >= 0; i -= 1) {
+    const angle = from + ((to - from) * i) / steps;
+    shape.lineTo(Math.cos(angle) * (W / 2 - 0.006), H + Math.sin(angle) * (W / 2 - 0.006));
+  }
+  return shape;
+}
+
+export async function createMailboxScene(container, { reduceMotion = false, onOpened, empty = false, christmas = false } = {}) {
   // La fuente de la página tiene que estar lista para dibujar el sobre.
   await document.fonts?.ready;
   const font = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'Georgia, serif';
@@ -193,15 +235,21 @@ export async function createMailboxScene(container, { reduceMotion = false, onOp
   scene.add(rim);
 
   const materials = {
-    paint: new THREE.MeshPhysicalMaterial({ color: '#8e3853', roughness: 0.34, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide }),
+    paint: new THREE.MeshPhysicalMaterial({ color: christmas ? '#b3172c' : '#8e3853', roughness: 0.34, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide }),
     gold: new THREE.MeshStandardMaterial({ color: '#e8bd6c', metalness: 1, roughness: 0.25 }),
-    flag: new THREE.MeshPhysicalMaterial({ color: '#f0bf62', roughness: 0.32, clearcoat: 0.8 }),
+    flag: new THREE.MeshPhysicalMaterial({ color: christmas ? '#1f7a4c' : '#f0bf62', roughness: 0.32, clearcoat: 0.8 }),
     post: new THREE.MeshStandardMaterial({ color: '#41202b', roughness: 0.65 }),
+    snow: new THREE.MeshStandardMaterial({ color: '#e6eefa', roughness: 0.95 }),
     inner: new THREE.MeshStandardMaterial({ color: '#2b0f19', roughness: 0.9, side: THREE.BackSide }),
     paper: new THREE.MeshStandardMaterial({ color: '#f7e7d6', roughness: 0.8 }),
   };
-  const textures = [envelopeTexture(font), spriteTexture(), stageGlowTexture()];
+  const textures = [envelopeTexture(font), spriteTexture(), christmas ? stageGlowTexture('255, 226, 180', '170, 200, 255') : stageGlowTexture()];
   const [envelopeMap, sprite, stageGlow] = textures;
+  if (christmas) {
+    const candy = candyTexture();
+    textures.push(candy);
+    materials.post = new THREE.MeshStandardMaterial({ map: candy, roughness: 0.35 });
+  }
   materials.envelope = new THREE.MeshStandardMaterial({ map: envelopeMap, roughness: 0.75, emissive: '#ffd9b8', emissiveIntensity: 0 });
 
   const mailbox = new THREE.Group();
@@ -271,6 +319,35 @@ export async function createMailboxScene(container, { reduceMotion = false, onOp
   mount.position.y = -0.03;
   mailbox.add(mount);
 
+  // Navidad: nieve sobre el techo, en la base y un montículo alrededor del poste.
+  if (christmas) {
+    const cap = new THREE.ExtrudeGeometry(snowCapShape(), { depth: DEPTH + 0.02, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.022, bevelSegments: 4, curveSegments: 12 });
+    cap.translate(0, 0, -(DEPTH + 0.02) / 2);
+    mailbox.add(shadowed(new THREE.Mesh(cap, materials.snow)));
+    for (let i = 0; i < 7; i += 1) {
+      const lump = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.06 + (i % 3) * 0.018, 16, 12), materials.snow));
+      lump.scale.y = 0.7;
+      lump.position.set(-0.42 + i * 0.14, H + W / 2 + 0.07 + Math.sin(i * 2.3) * 0.015, -0.4 + ((i * 37) % 80) / 100);
+      mailbox.add(lump);
+    }
+    const flagSnow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), materials.snow);
+    flagSnow.scale.set(0.9, 0.55, 1.6);
+    flagSnow.position.set(0, 0.8, -0.13);
+    flagPivot.add(flagSnow);
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), materials.snow);
+    mound.scale.set(1.05, 0.15, 0.82);
+    mound.position.y = -1.22;
+    mound.receiveShadow = true;
+    scene.add(mound);
+    for (const [x, z, size] of [[-0.55, 0.3, 0.24], [0.5, -0.25, 0.2], [0.3, 0.45, 0.16]]) {
+      const bump = new THREE.Mesh(new THREE.SphereGeometry(size, 24, 14), materials.snow);
+      bump.scale.y = 0.45;
+      bump.position.set(x, -1.12, z);
+      bump.receiveShadow = true;
+      scene.add(bump);
+    }
+  }
+
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.3 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -1.2;
@@ -290,7 +367,7 @@ export async function createMailboxScene(container, { reduceMotion = false, onOp
     materials.paper, materials.paper, materials.paper, materials.paper, materials.envelope, materials.paper,
   ]);
   envelope.castShadow = true;
-  mailbox.add(envelope);
+  if (!empty) mailbox.add(envelope);
   const envelopeStart = new THREE.Vector3(0, WALL + 0.03, 0.05);
   const envelopeStartRotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
   const envelopeTarget = new THREE.Vector3(0, 0.82, 1.45);
@@ -303,7 +380,10 @@ export async function createMailboxScene(container, { reduceMotion = false, onOp
   const sparkPositions = new Float32Array(SPARKS * 3);
   const sparkColors = new Float32Array(SPARKS * 3);
   const sparkSpeed = new Float32Array(SPARKS);
-  const palette = [new THREE.Color('#ffc2d0'), new THREE.Color('#f3c873'), new THREE.Color('#ff8fae')];
+  // En Navidad son copos de nieve que caen; el resto del año, destellos que suben.
+  const palette = christmas
+    ? [new THREE.Color('#ffffff'), new THREE.Color('#e3eeff'), new THREE.Color('#cfe0ff')]
+    : [new THREE.Color('#ffc2d0'), new THREE.Color('#f3c873'), new THREE.Color('#ff8fae')];
   for (let i = 0; i < SPARKS; i += 1) {
     sparkPositions.set([(Math.random() - 0.5) * 3.4, -1.1 + Math.random() * 3, (Math.random() - 0.5) * 2.4], i * 3);
     sparkColors.set(palette[i % palette.length].toArray(), i * 3);
@@ -312,12 +392,13 @@ export async function createMailboxScene(container, { reduceMotion = false, onOp
   const sparkGeometry = new THREE.BufferGeometry();
   sparkGeometry.setAttribute('position', new THREE.BufferAttribute(sparkPositions, 3));
   sparkGeometry.setAttribute('color', new THREE.BufferAttribute(sparkColors, 3));
-  const sparks = new THREE.Points(sparkGeometry, new THREE.PointsMaterial({ size: 0.07, map: sprite, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const sparks = new THREE.Points(sparkGeometry, new THREE.PointsMaterial({ size: christmas ? 0.085 : 0.07, map: sprite, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(sparks);
 
   // Estado de la animación.
   let progress = 0;
   let direction = 0;
+  let peekStart = -Infinity;
   let announced = false;
   let hover = 0;
   let hoverTarget = 0;
@@ -372,11 +453,22 @@ export async function createMailboxScene(container, { reduceMotion = false, onOp
     mailbox.rotation.x = pointer.y * 0.08 * calm;
     mailbox.position.y = reduceMotion ? 0 : Math.sin(time * 1.2) * 0.025 * calm;
 
-    const doorOpen = easeOutBack(seg(p, 0, 0.32));
+    // Buzón vacío: al tocarlo la puerta se abre, se ve que no hay nada, tiembla un poco y se cierra.
+    const peekTime = (now - peekStart) / 1000;
+    let peekOpen = 0;
+    if (peekTime >= 0 && peekTime < 2.8) {
+      if (peekTime < 0.5) peekOpen = easeOut(peekTime / 0.5);
+      else if (peekTime < 2.1) peekOpen = 1;
+      else peekOpen = 1 - easeInOut((peekTime - 2.1) / 0.7);
+      if (!reduceMotion && peekTime > 0.6 && peekTime < 1.4) mailbox.rotation.z = Math.sin(peekTime * 32) * 0.025 * (1.4 - peekTime);
+      else mailbox.rotation.z = 0;
+    }
+
+    const doorOpen = Math.max(easeOutBack(seg(p, 0, 0.32)), peekOpen * 0.92);
     doorPivot.rotation.x = doorOpen * 1.72 + hover * 0.16 * (1 - doorOpen);
-    const flagDown = easeInOut(seg(p, 0.08, 0.38));
+    const flagDown = empty ? 1 : easeInOut(seg(p, 0.08, 0.38));
     flagPivot.rotation.x = flagDown * (Math.PI / 2) + (reduceMotion ? 0 : Math.sin(time * 3) * 0.04 * (1 - flagDown));
-    innerLight.intensity = easeOut(seg(p, 0.05, 0.4)) * 4 + hover * 1.4;
+    innerLight.intensity = Math.max(easeOut(seg(p, 0.05, 0.4)) * 4, peekOpen * 2.2) + hover * 1.4;
     materials.envelope.emissiveIntensity = easeOut(seg(p, 0.5, 1)) * 0.22;
 
     // Vuelo del sobre: sale deslizándose por la puerta y sube girando hacia la cámara.
@@ -394,8 +486,14 @@ export async function createMailboxScene(container, { reduceMotion = false, onOp
     if (!reduceMotion) {
       const positions = sparkGeometry.attributes.position.array;
       for (let i = 0; i < SPARKS; i += 1) {
-        positions[i * 3 + 1] += sparkSpeed[i] * delta * (1 + p * 2);
-        if (positions[i * 3 + 1] > 1.9) positions[i * 3 + 1] = -1.1;
+        if (christmas) {
+          positions[i * 3 + 1] -= sparkSpeed[i] * delta * 1.6;
+          positions[i * 3] += Math.sin(time * 0.9 + i) * delta * 0.06;
+          if (positions[i * 3 + 1] < -1.15) positions[i * 3 + 1] = 1.9;
+        } else {
+          positions[i * 3 + 1] += sparkSpeed[i] * delta * (1 + p * 2);
+          if (positions[i * 3 + 1] > 1.9) positions[i * 3 + 1] = -1.1;
+        }
       }
       sparkGeometry.attributes.position.needsUpdate = true;
     }
@@ -441,6 +539,10 @@ export async function createMailboxScene(container, { reduceMotion = false, onOp
   update(performance.now());
 
   return {
+    peek() {
+      peekStart = performance.now();
+      if (reduceMotion || !running) update(performance.now());
+    },
     open() {
       if (progress === 1) { onOpened?.(); return; }
       announced = false;
