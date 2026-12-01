@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { bump } from './puppets.js';
+import { useNearViewport } from '../../utils/useNearViewport.js';
 
 // "Títere": da vida a una sola foto con fondo transparente. Un shader deforma la imagen por zonas
 // (cabeza, orejas, pompón, mano…) que giran alrededor de un punto, estira la boca, hace parpadear
@@ -234,16 +235,21 @@ export default function Puppet({ rig, label, className = '' }) {
   const canvasRef = useRef(null);
   const puppetRef = useRef(null);
   const soundRef = useRef(null);
+  const near = useNearViewport(canvasRef);
   const [mode, setMode] = useState('loading');
   const [bursts, setBursts] = useState([]);
   const [greetings, setGreetings] = useState(0);
 
   useEffect(() => {
+    if (!near) return undefined;
     let cancelled = false;
+    let timer = 0;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const image = new Image();
     image.src = rig.src;
     image.decode()
+      // Deja que la página se pinte antes de preparar el dibujo animado.
+      .then(() => new Promise((resolve) => { timer = window.setTimeout(resolve, 400); }))
       .then(() => {
         if (cancelled) return;
         puppetRef.current = startPuppet(canvasRef.current, image, rig, reduceMotion);
@@ -253,8 +259,8 @@ export default function Puppet({ rig, label, className = '' }) {
         console.warn('El personaje se muestra quieto.', error);
         if (!cancelled) setMode('still');
       });
-    return () => { cancelled = true; puppetRef.current?.dispose(); puppetRef.current = null; };
-  }, [rig]);
+    return () => { cancelled = true; window.clearTimeout(timer); puppetRef.current?.dispose(); puppetRef.current = null; };
+  }, [near, rig]);
 
   function greet() {
     puppetRef.current?.excite();
@@ -278,7 +284,7 @@ export default function Puppet({ rig, label, className = '' }) {
   return (
     <button className={`puppet puppet--${mode} ${className}`} type="button" onClick={greet} aria-label={label} style={{ aspectRatio: `${rig.size[0]} / ${rig.size[1]}`, '--burst-color': rig.burstColor }}>
       <canvas ref={canvasRef} className="puppet__canvas" aria-hidden="true" />
-      {mode === 'still' && <img className="puppet__still" src={rig.src} alt="" />}
+      {mode !== 'alive' && <img className="puppet__still" src={rig.src} alt="" />}
       {bursts.map((item) => (
         <span className="puppet__burst" key={item.id} aria-hidden="true" style={{ left: `${item.x}%`, '--drift': `${item.drift}px`, '--delay': `${item.delay}s`, fontSize: item.size }}>{rig.burst}</span>
       ))}

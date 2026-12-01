@@ -7,3 +7,9 @@ dist/
 # Fotografías personales: se usan localmente y no se suben al repositorio público.
 src/assets/images/*
 !src/assets/images/.gitkeep
+
+# Archivos originales grandes: la página usa las versiones optimizadas.
+src/assets/Santa.png
+src/assets/tomiNavideño.png
+src/assets/audio/JO JO JO FELIZ NAVIDAD*.mp3
+src/assets/audio/ladrido.mp3

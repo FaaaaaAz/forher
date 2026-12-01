@@ -65,7 +65,7 @@ export default function App() {
         {season.id === 'halloween' && <HalloweenDecor />}
         {season.id === 'navidad' && <ChristmasDecor />}
         {movie && <CosechaLayer inStory={isOpen} />}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           {isOpen ? (
             <motion.main
               key="story"

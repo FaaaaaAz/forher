@@ -975,3 +975,15 @@ input, textarea, select { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .halloween-decor *, .site-shell--halloween .memory-card > button:first-child::before { animation: none !important; }
 }
+
+/* Portada en el celular: todo empieza arriba, sin el hueco bajo el botón de salir. */
+@media (max-width: 760px) {
+  .bloom-intro { padding-top: calc(14px + env(safe-area-inset-top)); }
+  .bloom-intro__content { align-content: start; }
+  .bloom-intro__copy { padding-top: 14px; }
+  .bloom-intro h1 { margin: 16px 0 16px; }
+  .bloom-intro__art { min-height: 0; margin-top: 8px; padding-bottom: 28px; }
+  .bloom-intro .xmas-emblem { width: min(300px, 74vw); }
+  .xmas-bauble--1 { --string: 22px !important; }
+  .xmas-decor .xmas-snowman { right: 52px; width: 44px; }
+}

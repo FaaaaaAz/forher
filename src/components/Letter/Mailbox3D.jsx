@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNearViewport } from '../../utils/useNearViewport.js';
 
 // Buzón en 3D. Three.js se descarga solo cuando aparece esta parte de la página;
 // si el dispositivo no puede dibujar 3D, se muestra el buzón plano de siempre (`fallback`).
@@ -7,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function Mailbox3D({ onOpen, resetKey, fallback, empty = false, christmas = false }) {
   const holderRef = useRef(null);
   const sceneRef = useRef(null);
+  const near = useNearViewport(holderRef);
   const onOpenRef = useRef(onOpen);
   const [status, setStatus] = useState('loading');
   const [opening, setOpening] = useState(false);
@@ -15,6 +17,7 @@ export default function Mailbox3D({ onOpen, resetKey, fallback, empty = false, c
   useEffect(() => { onOpenRef.current = onOpen; }, [onOpen]);
 
   useEffect(() => {
+    if (!near) return undefined;
     let cancelled = false;
     let scene = null;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,7 +40,7 @@ export default function Mailbox3D({ onOpen, resetKey, fallback, empty = false, c
       scene?.dispose();
       sceneRef.current = null;
     };
-  }, [empty, christmas]);
+  }, [near, empty, christmas]);
 
   // Al cerrar la carta, el sobre vuelve a su sitio y la puerta se cierra.
   useEffect(() => {

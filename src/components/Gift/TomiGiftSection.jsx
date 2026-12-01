@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNearViewport } from '../../utils/useNearViewport.js';
 import Puppet from '../Puppet/Puppet.jsx';
 import { TOMI } from '../Puppet/puppets.js';
 import { TOMI_GIFT_KEY } from '../../data/storageKeys.js';
@@ -24,6 +25,7 @@ const HINTS = {
 function GiftStage({ opened, onStage }) {
   const holderRef = useRef(null);
   const sceneRef = useRef(null);
+  const near = useNearViewport(holderRef);
   const onStageRef = useRef(onStage);
   const [status, setStatus] = useState('loading');
   const [stage, setStage] = useState(opened ? 'opened' : 'closed');
@@ -31,6 +33,7 @@ function GiftStage({ opened, onStage }) {
   useEffect(() => { onStageRef.current = onStage; }, [onStage]);
 
   useEffect(() => {
+    if (!near) return undefined;
     let cancelled = false;
     let scene = null;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,7 +51,7 @@ function GiftStage({ opened, onStage }) {
       });
     return () => { cancelled = true; scene?.dispose(); sceneRef.current = null; };
     // Se crea una sola vez: si se abre mientras se mira, la escena ya sabe que está abierta.
-  }, []);
+  }, [near]);
 
   function tap() {
     if (stage === 'opening' || stage === 'opened') return;

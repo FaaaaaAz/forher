@@ -17,7 +17,7 @@ export default function BloomIntro({ season, onLogout }) {
           {season.id === 'cosecha' && <h1 id="bloom-title" className="bloom-intro__quote">“Quédate conmigo.”<br /><em>“Siempre.”</em></h1>}
           {season.id === 'navidad' && <h1 id="bloom-title">Mi regalo favorito<br /><em>eres tú.</em></h1>}
           {season.id !== 'cosecha' && season.id !== 'navidad' && <h1 id="bloom-title">Lo bonito es<br /><em>vivirlo contigo.</em></h1>}
-          <p className="bloom-intro__description">{season.message} Mañana tendrá nuevas páginas que escribir.</p>
+          <p className="bloom-intro__description">{season.message} Mañana habrá más sorpresas.</p>
           <p className="couple-signature couple-signature--story">Fabian <span>&amp;</span> Grace</p>
         </div>
         <div className="bloom-intro__art">
